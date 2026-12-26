@@ -1,0 +1,21 @@
+﻿@{
+    ViewData["Title"] = "Tra cứu kết quả";
+}
+
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+<form id="lookup-form" class="row g-2 mb-4" data-url="@Url.Action("Search")">
+    <div class="col-md-5">
+        <input type="text" name="identityNumber" class="form-control" maxlength="12" inputmode="numeric"
+               placeholder="Nhập số CCCD (12 chữ số)" required />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Tra cứu</button>
+    </div>
+</form>
+
+<div id="lookup-result"></div>
+
+@section Scripts {
+    <script src="~/js/lookup.js" asp-append-version="true"></script>
+}

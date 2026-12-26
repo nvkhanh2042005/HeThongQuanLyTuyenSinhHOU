@@ -1,0 +1,82 @@
+﻿@model IEnumerable<AdmissionRound>
+@{
+    ViewData["Title"] = "Đợt tuyển sinh";
+    var today = DateTime.Today;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+    <a asp-action="Create" class="btn btn-primary">Tạo đợt mới</a>
+</div>
+
+<partial name="_Alerts" />
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Chưa có đợt tuyển sinh nào.</div>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>@Html.DisplayNameFor(m => m.Name)</th>
+                <th>@Html.DisplayNameFor(m => m.StartDate)</th>
+                <th>@Html.DisplayNameFor(m => m.EndDate)</th>
+                <th>Trạng thái</th>
+                <th class="text-end">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Name</td>
+                    <td>@item.StartDate.ToString("dd/MM/yyyy")</td>
+                    <td>@item.EndDate.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        @if (item.IsProcessed)
+                        {
+                            <span class="badge bg-secondary">Đã xét tuyển @item.ProcessedAt?.ToString("dd/MM/yyyy")</span>
+                        }
+                        else if (today < item.StartDate.Date)
+                        {
+                            <span class="badge bg-info text-dark">Chưa mở</span>
+                        }
+                        else if (today <= item.EndDate.Date)
+                        {
+                            <span class="badge bg-success">Đang mở đăng ký</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">Đã đóng, chờ xét tuyển</span>
+                        }
+                    </td>
+                    <td class="text-end text-nowrap">
+                        @if (!item.IsProcessed)
+                        {
+                            @if (today > item.EndDate.Date)
+                            {
+                                <form asp-action="Process" asp-route-id="@item.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Chạy xét tuyển cho đợt này? Sau khi xét sẽ không sửa được đợt và nguyện vọng.');">
+                                    <button type="submit" class="btn btn-sm btn-success">Chạy xét tuyển</button>
+                                </form>
+                            }
+
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Sửa</a>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Xóa đợt tuyển sinh này?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                            </form>
+                        }
+                        @if (item.IsProcessed)
+                        {
+                            <a asp-action="Results" asp-route-id="@item.Id" class="btn btn-sm btn-outline-success">Xem kết quả</a>
+                        }
+
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

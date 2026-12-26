@@ -1,0 +1,25 @@
+﻿@{
+    ViewData["Title"] = "Nhập điểm thi";
+}
+
+<h1 class="h3 mb-3">Nhập điểm thi</h1>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <form id="score-search" class="input-group mb-3" data-url="@Url.Action("Search")">
+            <input type="search" name="keyword" class="form-control" placeholder="Nhập họ tên hoặc số CCCD" />
+            <button type="submit" class="btn btn-primary">Tìm</button>
+        </form>
+        <div id="candidate-list"></div>
+    </div>
+    <div class="col-lg-6">
+        <div id="score-form-container" data-url="@Url.Action("Edit")">
+            <p class="text-muted">Chọn một thí sinh ở danh sách bên trái để nhập điểm.</p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/exam-score.js" asp-append-version="true"></script>
+}

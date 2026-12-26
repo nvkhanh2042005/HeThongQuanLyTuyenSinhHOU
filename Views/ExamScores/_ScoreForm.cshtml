@@ -1,0 +1,43 @@
+﻿@model TuyenSinhOnline.Models.ScoreEntryViewModel
+
+<div class="card">
+    <div class="card-header">
+        <strong>@Model.FullName</strong>
+        <span class="text-muted">- CCCD @Model.IdentityNumber</span>
+    </div>
+    <div class="card-body">
+        @if (ViewBag.Success is string success)
+        {
+            <div class="alert alert-success">@success</div>
+        }
+        <form id="score-form" asp-action="Edit" method="post">
+            <input type="hidden" asp-for="CandidateId" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <table class="table table-sm align-middle mb-3">
+                <thead>
+                    <tr>
+                        <th>Môn</th>
+                        <th style="width: 150px">Điểm</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < Model.Items.Count; i++)
+                    {
+                        <tr>
+                            <td>
+                                @Model.Items[i].SubjectName
+                                <input type="hidden" asp-for="Items[i].SubjectId" />
+                            </td>
+                            <td>
+                                <input asp-for="Items[i].Score" type="number"
+                                       class="form-control form-control-sm" />
+                                <span asp-validation-for="Items[i].Score" class="text-danger small"></span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <button type="submit" class="btn btn-primary">Lưu điểm</button>
+        </form>
+    </div>
+</div>

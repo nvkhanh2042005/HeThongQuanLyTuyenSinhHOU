@@ -1,0 +1,84 @@
+﻿@model IEnumerable<Major>
+@{
+    ViewData["Title"] = "Danh sách ngành";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+    <a asp-action="Create" class="btn btn-primary">Thêm ngành</a>
+</div>
+
+<partial name="_Alerts" />
+
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <select name="schoolId" class="form-select" asp-items="ViewBag.SchoolList"
+                data-faculty-target="#filterFaculty" data-faculty-url="@Url.Action("Faculties")">
+            <option value="">-- Tất cả trường --</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select id="filterFaculty" name="facultyId" class="form-select" asp-items="ViewBag.FacultyId">
+            <option value="">-- Tất cả khoa --</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <input type="search" name="keyword" value="@ViewBag.Keyword" class="form-control" placeholder="Mã hoặc tên ngành" />
+    </div>
+
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-secondary">Lọc</button>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Không có ngành nào phù hợp.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>@Html.DisplayNameFor(m => m.Code)</th>
+                    <th>@Html.DisplayNameFor(m => m.Name)</th>
+                    <th>@Html.DisplayNameFor(m => m.Faculty)</th>
+                    <th>Tổ hợp</th>
+                    <th class="text-end">@Html.DisplayNameFor(m => m.Quota)</th>
+                    <th class="text-end">@Html.DisplayNameFor(m => m.MinScore)</th>
+                    <th class="text-end">@Html.DisplayNameFor(m => m.CutoffScore)</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Code</td>
+                        <td>@item.Name</td>
+                        <td>
+                            @item.Faculty?.Name
+                            <div class="small text-muted">@item.Faculty?.School?.Name</div>
+                        </td>
+                        <td>@string.Join(", ", item.SubjectGroups.OrderBy(g => g.Code).Select(g => g.Code))</td>
+                        <td class="text-end">@item.Quota</td>
+                        <td class="text-end">@item.MinScore.ToString("0.00")</td>
+                        <td class="text-end">@(item.CutoffScore?.ToString("0.00") ?? "-")</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Chi tiết</a>
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Sửa</a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Xóa</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<partial name="_Pager" model="Model" />
+
+@section Scripts {
+    <script src="~/js/faculty-filter.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,44 @@
+﻿@model Candidate
+@{
+    ViewData["Title"] = "Hồ sơ của tôi";
+    var regionName = Html.GetEnumSelectList<Region>().First(x => x.Value == ((int)Model.Region).ToString()).Text;
+    var priorityName = Html.GetEnumSelectList<PriorityGroup>().First(x => x.Value == ((int)Model.PriorityGroup).ToString()).Text;
+}
+
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+<partial name="_Alerts" />
+
+<dl class="row">
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.FullName)</dt>
+    <dd class="col-sm-9">@Model.FullName</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.DateOfBirth)</dt>
+    <dd class="col-sm-9">@Model.DateOfBirth.ToString("dd/MM/yyyy")</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Gender)</dt>
+    <dd class="col-sm-9">@Model.Gender</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.IdentityNumber)</dt>
+    <dd class="col-sm-9">@Model.IdentityNumber</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.PhoneNumber)</dt>
+    <dd class="col-sm-9">@Model.PhoneNumber</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Address)</dt>
+    <dd class="col-sm-9">@Model.Address</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Region)</dt>
+    <dd class="col-sm-9">@regionName</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.PriorityGroup)</dt>
+    <dd class="col-sm-9">@priorityName</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.PriorityPoints)</dt>
+    <dd class="col-sm-9">@Model.PriorityPoints.ToString("0.00")</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.SubmittedAt)</dt>
+    <dd class="col-sm-9">@Model.SubmittedAt.ToString("dd/MM/yyyy HH:mm")</dd>
+</dl>
+
+
+@if (ViewBag.IsLocked == true)
+{
+    <div class="alert alert-warning">Hồ sơ đã khóa vì đợt tuyển sinh bạn đăng ký đã đóng hoặc đã xét tuyển.</div>
+}
+else
+{
+    <a asp-action="Edit" class="btn btn-outline-primary">Sửa hồ sơ</a>
+}
+

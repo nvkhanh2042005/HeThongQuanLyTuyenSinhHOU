@@ -1,0 +1,99 @@
+﻿@model IEnumerable<Application>
+@{
+    ViewData["Title"] = "Nguyện vọng của tôi";
+    var openRound = ViewBag.OpenRound as AdmissionRound;
+    var canAdd = (bool)ViewBag.CanAdd;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+    @if (canAdd)
+    {
+        <a asp-action="Create" class="btn btn-primary">Thêm nguyện vọng</a>
+    }
+</div>
+
+<partial name="_Alerts" />
+
+@if (openRound == null)
+{
+    <div class="alert alert-info">Hiện không có đợt tuyển sinh nào đang mở đăng ký.</div>
+}
+else
+{
+    <div class="alert alert-success">
+        <strong>@openRound.Name</strong> mở đăng ký từ @openRound.StartDate.ToString("dd/MM/yyyy")
+        đến @openRound.EndDate.ToString("dd/MM/yyyy"). Mỗi thí sinh đăng ký tối đa 3 nguyện vọng,
+        nguyện vọng 1 được ưu tiên cao nhất.
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Bạn chưa đăng ký nguyện vọng nào.</p>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Đợt</th>
+                <th>NV</th>
+                <th>Ngành</th>
+                <th>Trường</th>
+                <th>Tổ hợp</th>
+                <th>Điểm xét</th>
+                <th>Trạng thái</th>
+                <th>Ngày đăng ký</th>
+                <th class="text-end">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.AdmissionRound?.Name</td>
+                    <td>@item.Priority</td>
+                    <td>@item.Major?.Code - @item.Major?.Name</td>
+                    <td>@item.Major?.Faculty?.School?.Name</td>
+                    <td>@item.SubjectGroup?.Code</td>
+                    <td>@item.AdmissionScore?.ToString("0.00")</td>
+                    <td>
+                        @{
+                            var admittedPriority = Model
+                            .Where(a => a.AdmissionRoundId == item.AdmissionRoundId && a.Status == ApplicationStatus.Admitted)
+                            .Select(a => (int?)a.Priority)
+                            .FirstOrDefault();
+                            var skipped = admittedPriority != null && item.Priority > admittedPriority;
+                        }
+                        <partial name="_ApplicationStatus" model="(item.Status, skipped)" />
+                    </td>
+
+                    <td>@item.AppliedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="text-end">
+                        @if (openRound != null && item.AdmissionRoundId == openRound.Id)
+                        {
+                            var lastPriority = Model.Where(a => a.AdmissionRoundId == item.AdmissionRoundId).Max(a => a.Priority);
+                            <form asp-action="Move" asp-route-id="@item.Id" asp-route-up="true" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Chuyển lên"
+                                        disabled="@(item.Priority == 1)">
+                                    &uarr;
+                                </button>
+                            </form>
+                            <form asp-action="Move" asp-route-id="@item.Id" asp-route-up="false" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Chuyển xuống"
+                                        disabled="@(item.Priority == lastPriority)">
+                                    &darr;
+                                </button>
+                            </form>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Xóa nguyện vọng này? Các nguyện vọng sau sẽ được đẩy lên.');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

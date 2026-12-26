@@ -1,0 +1,33 @@
+﻿@model School
+@{
+    ViewData["Title"] = "Chi tiết trường";
+}
+
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Code)</dt>
+    <dd class="col-sm-9">@Model.Code</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Name)</dt>
+    <dd class="col-sm-9">@Model.Name</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Address)</dt>
+    <dd class="col-sm-9">@Model.Address</dd>
+</dl>
+
+<h2 class="h5">Các khoa trực thuộc</h2>
+@if (!Model.Faculties.Any())
+{
+    <p class="text-muted">Chưa có khoa nào.</p>
+}
+else
+{
+    <ul>
+        @foreach (var faculty in Model.Faculties.OrderBy(f => f.Code))
+        {
+            <li>@faculty.Code - @faculty.Name</li>
+        }
+    </ul>
+}
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Sửa</a>
+<a asp-action="Index" class="btn btn-link">Quay lại danh sách</a>

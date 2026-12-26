@@ -1,0 +1,35 @@
+﻿@model School
+@{
+    ViewData["Title"] = "Xóa trường";
+}
+
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+@if (Model.Faculties.Any())
+{
+    <div class="alert alert-warning">
+        Trường này còn @Model.Faculties.Count khoa. Cần xóa hoặc chuyển các khoa trước khi xóa trường.
+    </div>
+}
+else
+{
+    <div class="alert alert-danger">Bạn có chắc muốn xóa trường này?</div>
+}
+
+<dl class="row">
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Code)</dt>
+    <dd class="col-sm-9">@Model.Code</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Name)</dt>
+    <dd class="col-sm-9">@Model.Name</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Address)</dt>
+    <dd class="col-sm-9">@Model.Address</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    @if (!Model.Faculties.Any())
+    {
+        <button type="submit" class="btn btn-danger">Xóa</button>
+    }
+    <a asp-action="Index" class="btn btn-link">Quay lại danh sách</a>
+</form>

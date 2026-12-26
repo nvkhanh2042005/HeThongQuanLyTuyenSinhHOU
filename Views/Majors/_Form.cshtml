@@ -1,0 +1,61 @@
+﻿@model Major
+@{
+    var groups = (List<SubjectGroup>)ViewBag.SubjectGroups;
+    var selected = (int[])ViewBag.SelectedGroupIds;
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label for="SchoolSelect" class="form-label">Trường</label>
+        <select id="SchoolSelect" class="form-select" asp-items="ViewBag.SchoolList"
+                data-faculty-target="#FacultyId" data-faculty-url="@Url.Action("Faculties")">
+            <option value="">-- Tất cả trường --</option>
+        </select>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="FacultyId" class="form-label"></label>
+        <select asp-for="FacultyId" class="form-select" asp-items="ViewBag.FacultyId">
+            <option value="">-- Chọn khoa --</option>
+        </select>
+        <span asp-validation-for="FacultyId" class="text-danger"></span>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Code" class="form-label"></label>
+        <input asp-for="Code" class="form-control" />
+        <span asp-validation-for="Code" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Quota" class="form-label"></label>
+        <input asp-for="Quota" class="form-control" />
+        <span asp-validation-for="Quota" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="MinScore" class="form-label"></label>
+        <input asp-for="MinScore" class="form-control" step="0.25" />
+        <span asp-validation-for="MinScore" class="text-danger"></span>
+    </div>
+</div>
+<div class="mb-3">
+    <label class="form-label d-block">Tổ hợp xét tuyển</label>
+    @foreach (var g in groups)
+    {
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="subjectGroupIds" value="@g.Id"
+                   id="group-@g.Id" checked="@(selected.Contains(g.Id))" />
+            <label class="form-check-label" for="group-@g.Id"
+                   title="@g.Subject1?.Name, @g.Subject2?.Name, @g.Subject3?.Name">@g.Code</label>
+        </div>
+    }
+    <div><span asp-validation-for="SubjectGroups" class="text-danger"></span></div>
+</div>

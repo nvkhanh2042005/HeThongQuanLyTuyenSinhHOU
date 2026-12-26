@@ -1,0 +1,35 @@
+﻿@model IEnumerable<TuyenSinhOnline.Models.Candidate>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Không tìm thấy thí sinh nào.</p>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Họ và tên</th>
+                <th>Số CCCD</th>
+                <th class="text-center">Số môn có điểm</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.FullName</td>
+                    <td>@item.IdentityNumber</td>
+                    <td class="text-center">@item.ExamScores.Count</td>
+                    <td class="text-end">
+                        <button type="button" class="btn btn-sm btn-outline-primary js-edit-score"
+                                data-candidate-id="@item.Id">
+                            Nhập điểm
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

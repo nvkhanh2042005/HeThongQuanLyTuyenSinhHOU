@@ -1,0 +1,52 @@
+﻿@model Application
+@{
+    ViewData["Title"] = "Đăng ký nguyện vọng";
+    var round = (AdmissionRound)ViewBag.OpenRound;
+    var schoolId = ViewBag.SchoolId as int?;
+}
+
+<h1 class="h3 mb-1">@ViewData["Title"] @ViewBag.NextPriority</h1>
+<p class="text-muted">
+    @round.Name: @round.StartDate.ToString("dd/MM/yyyy") - @round.EndDate.ToString("dd/MM/yyyy")
+</p>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label for="schoolId" class="form-label">Trường</label>
+                <select id="schoolId" asp-items="ViewBag.SchoolList" class="form-select"
+                        data-major-target="#MajorId" data-major-url="@Url.Action("Majors")">
+                    <option value="">-- Chọn trường --</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MajorId" class="form-label"></label>
+                <select asp-for="MajorId" asp-items="ViewBag.MajorList" class="form-select"
+                        disabled="@(schoolId == null)"
+                        data-group-target="#SubjectGroupId" data-group-url="@Url.Action("SubjectGroups")">
+                    <option value="">-- Chọn ngành --</option>
+                </select>
+                <span asp-validation-for="MajorId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="SubjectGroupId" class="form-label"></label>
+                <select asp-for="SubjectGroupId" class="form-select" disabled
+                        data-selected="@(Model.SubjectGroupId > 0 ? Model.SubjectGroupId.ToString() : null)">
+                    <option value="">-- Chọn ngành trước --</option>
+                </select>
+                <span asp-validation-for="SubjectGroupId" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Đăng ký</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/application-form.js" asp-append-version="true"></script>
+}

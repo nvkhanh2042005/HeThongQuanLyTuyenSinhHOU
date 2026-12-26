@@ -1,0 +1,74 @@
+﻿@model Candidate?
+
+@if (ViewBag.Error is string error)
+{
+    <div class="alert alert-warning">@error</div>
+}
+else if (Model != null)
+{
+    var applications = Model.Applications
+        .OrderByDescending(a => a.AdmissionRound?.StartDate)
+        .ThenBy(a => a.Priority)
+        .ToList();
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <h2 class="h5 mb-1">@Model.FullName</h2>
+            <div class="text-muted mb-3">CCCD @Model.IdentityNumber - Điểm ưu tiên @Model.PriorityPoints.ToString("0.00")</div>
+
+            @if (Model.ExamScores.Any())
+            {
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var score in Model.ExamScores.OrderBy(s => s.SubjectId))
+                    {
+                        <span class="badge bg-light text-dark border">@score.Subject?.Name: @score.Score.ToString("0.00")</span>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-muted">Chưa có điểm thi.</div>
+            }
+        </div>
+    </div>
+
+    @if (!applications.Any())
+    {
+        <p class="text-muted">Thí sinh chưa đăng ký nguyện vọng nào.</p>
+    }
+    else
+    {
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Đợt</th>
+                    <th>NV</th>
+                    <th>Ngành</th>
+                    <th>Trường</th>
+                    <th>Tổ hợp</th>
+                    <th>Điểm xét</th>
+                    <th>Kết quả</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in applications)
+                {
+                    var admittedPriority = applications
+                    .Where(a => a.AdmissionRoundId == item.AdmissionRoundId && a.Status == ApplicationStatus.Admitted)
+                    .Select(a => (int?)a.Priority)
+                    .FirstOrDefault();
+                    var skipped = admittedPriority != null && item.Priority > admittedPriority;
+                    <tr>
+                        <td>@item.AdmissionRound?.Name</td>
+                        <td>@item.Priority</td>
+                        <td>@item.Major?.Code - @item.Major?.Name</td>
+                        <td>@item.Major?.Faculty?.School?.Name</td>
+                        <td>@item.SubjectGroup?.Code</td>
+                        <td>@item.AdmissionScore?.ToString("0.00")</td>
+                        <td><partial name="_ApplicationStatus" model="(item.Status, skipped)" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}

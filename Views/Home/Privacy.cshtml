@@ -1,0 +1,24 @@
+﻿@{
+    ViewData["Title"] = "Chính sách bảo mật";
+}
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+<h2 class="h5 mt-4">Dữ liệu được thu thập</h2>
+<p>
+    Hệ thống lưu email đăng nhập, họ tên, ngày sinh, giới tính, số CCCD, số điện thoại, địa chỉ,
+    khu vực, đối tượng ưu tiên, điểm thi và nguyện vọng của thí sinh. Dữ liệu chỉ dùng cho việc xét tuyển.
+</p>
+
+<h2 class="h5 mt-4">Bảo vệ dữ liệu</h2>
+<ul>
+    <li>Mật khẩu được băm bởi ASP.NET Core Identity, không lưu dạng văn bản.</li>
+    <li>Cookie đăng nhập chỉ gửi qua HTTPS, không đọc được bằng JavaScript và hết hạn sau 30 phút không hoạt động.</li>
+    <li>Mọi biểu mẫu gửi dữ liệu đều được bảo vệ chống giả mạo yêu cầu (CSRF).</li>
+    <li>Thí sinh chỉ xem và sửa được hồ sơ, nguyện vọng của chính mình. Chức năng quản lý chỉ dành cho cán bộ tuyển sinh.</li>
+</ul>
+
+<h2 class="h5 mt-4">Tra cứu công khai</h2>
+<p>
+    Trang tra cứu kết quả cho phép tra theo số CCCD. Thí sinh không nên chia sẻ số CCCD của mình
+    nếu không muốn người khác xem kết quả.
+</p>

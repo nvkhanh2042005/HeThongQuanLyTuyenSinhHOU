@@ -1,0 +1,123 @@
+﻿@model List<Application>
+@{
+    var round = (AdmissionRound)ViewBag.Round;
+    ViewData["Title"] = "Kết quả " + round.Name;
+    var majors = Model.GroupBy(a => a.MajorId)
+        .Select(g => new
+        {
+            Major = g.First().Major!,
+            Total = g.Count(),
+            Admitted = g.Where(a => a.Status == ApplicationStatus.Admitted).OrderByDescending(a => a.AdmissionScore).ToList()
+        })
+        .OrderBy(x => x.Major.Code)
+        .ToList();
+    var failed = Model.GroupBy(a => a.CandidateId)
+        .Where(g => g.All(a => a.Status != ApplicationStatus.Admitted))
+        .Select(g => new { Candidate = g.First().Candidate!, BestScore = g.Max(a => a.AdmissionScore) })
+        .OrderByDescending(x => x.BestScore)
+        .ToList();
+    var candidateCount = Model.Select(a => a.CandidateId).Distinct().Count();
+    var admittedCount = majors.Sum(x => x.Admitted.Count);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+</div>
+
+<p>
+    Xét lúc @round.ProcessedAt?.ToString("dd/MM/yyyy HH:mm") -
+    @candidateCount thí sinh, @Model.Count nguyện vọng,
+    <strong>@admittedCount</strong> thí sinh trúng tuyển, <strong>@failed.Count</strong> thí sinh không trúng tuyển.
+</p>
+
+<h2 class="h5 mt-4">Điểm chuẩn theo ngành</h2>
+<table class="table table-sm table-hover align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Mã ngành</th>
+            <th>Ngành</th>
+            <th>Trường</th>
+            <th class="text-center">Chỉ tiêu</th>
+            <th class="text-center">Điểm sàn</th>
+            <th class="text-center">Số NV</th>
+            <th class="text-center">Trúng tuyển</th>
+            <th class="text-center">Điểm chuẩn</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in majors)
+        {
+            <tr>
+                <td>@item.Major.Code</td>
+                <td>@item.Major.Name</td>
+                <td>@item.Major.Faculty?.School?.Name</td>
+                <td class="text-center">@item.Major.Quota</td>
+                <td class="text-center">@item.Major.MinScore.ToString("0.00")</td>
+                <td class="text-center">@item.Total</td>
+                <td class="text-center">@item.Admitted.Count</td>
+                <td class="text-center fw-bold">
+                    @(item.Admitted.Any() ? item.Admitted.Min(a => a.AdmissionScore)?.ToString("0.00") : "-")
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2 class="h5 mt-4">Danh sách trúng tuyển</h2>
+@foreach (var item in majors.Where(x => x.Admitted.Any()))
+{
+    <h3 class="h6 mt-3">@item.Major.Code - @item.Major.Name</h3>
+    <table class="table table-sm align-middle">
+        <thead class="table-light">
+            <tr>
+                <th style="width: 60px">STT</th>
+                <th>Họ và tên</th>
+                <th>Số CCCD</th>
+                <th class="text-center">NV</th>
+                <th class="text-center">Điểm xét</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (var i = 0; i < item.Admitted.Count; i++)
+            {
+                var app = item.Admitted[i];
+                <tr>
+                    <td>@(i + 1)</td>
+                    <td>@app.Candidate?.FullName</td>
+                    <td>@app.Candidate?.IdentityNumber</td>
+                    <td class="text-center">@app.Priority</td>
+                    <td class="text-center">@app.AdmissionScore?.ToString("0.00")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h2 class="h5 mt-4">Thí sinh không trúng tuyển</h2>
+@if (!failed.Any())
+{
+    <p class="text-muted">Không có.</p>
+}
+else
+{
+    <table class="table table-sm align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Họ và tên</th>
+                <th>Số CCCD</th>
+                <th class="text-center">Điểm xét cao nhất</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in failed)
+            {
+                <tr>
+                    <td>@item.Candidate.FullName</td>
+                    <td>@item.Candidate.IdentityNumber</td>
+                    <td class="text-center">@(item.BestScore?.ToString("0.00") ?? "Thiếu điểm")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

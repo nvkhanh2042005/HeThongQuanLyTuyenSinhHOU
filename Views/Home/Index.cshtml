@@ -1,0 +1,135 @@
+﻿@model List<Major>
+@{
+    ViewData["Title"] = "Trang chủ";
+    var openRound = ViewBag.OpenRound as AdmissionRound;
+    var nextRound = ViewBag.NextRound as AdmissionRound;
+    var isStaff = User.IsInRole(TuyenSinhOnline.Data.AppRoles.Staff);
+    var isCandidate = User.IsInRole(TuyenSinhOnline.Data.AppRoles.Candidate);
+    var isSignedIn = User.Identity?.IsAuthenticated == true;
+}
+
+<section class="py-4 py-md-5">
+    @if (openRound != null)
+    {
+        <span class="hero-badge mb-3"><span class="hero-dot"></span>@openRound.Name đang mở đến @openRound.EndDate.ToString("dd/MM/yyyy")</span>
+    }
+    else if (nextRound != null)
+    {
+        <span class="hero-badge mb-3"><span class="hero-dot is-off"></span>@nextRound.Name mở từ @nextRound.StartDate.ToString("dd/MM/yyyy")</span>
+    }
+    else
+    {
+        <span class="hero-badge mb-3"><span class="hero-dot is-off"></span>Chưa có đợt nào mở đăng ký</span>
+    }
+
+    <h1 class="hero-title mt-3 mb-3">Tuyển sinh hệ đào tạo trực tuyến</h1>
+    <p class="hero-lead mb-4">
+        Khai báo hồ sơ, đăng ký tối đa 3 nguyện vọng và tra cứu kết quả.
+        Kết quả được xét tự động theo điểm thi, điểm ưu tiên và chỉ tiêu từng ngành.
+    </p>
+
+    <div class="d-flex flex-wrap gap-2">
+        @if (isStaff)
+        {
+            <a asp-controller="AdmissionRounds" asp-action="Index" class="btn btn-primary">Quản lý đợt tuyển sinh</a>
+            <a asp-controller="Statistics" asp-action="Index" class="btn btn-outline-secondary">Xem thống kê</a>
+        }
+        else if (isCandidate)
+        {
+            <a asp-controller="Applications" asp-action="Index" class="btn btn-primary">Nguyện vọng của tôi</a>
+            <a asp-controller="Profile" asp-action="Index" class="btn btn-outline-secondary">Hồ sơ của tôi</a>
+        }
+        else if (isSignedIn)
+        {
+            <a asp-controller="Profile" asp-action="Create" class="btn btn-primary">Khai báo hồ sơ</a>
+        }
+        else
+        {
+            <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary">Đăng ký tài khoản</a>
+            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-secondary">Đăng nhập</a>
+        }
+        <a asp-controller="Lookup" asp-action="Index" class="btn btn-outline-secondary">Tra cứu kết quả</a>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<section>
+    <h2 class="h5 mb-1">Quy trình đăng ký</h2>
+    <p class="text-muted mb-4">Bốn bước từ lúc tạo tài khoản đến khi có kết quả.</p>
+    <div class="row g-4">
+        <div class="col-sm-6 col-lg-3">
+            <span class="step-number">1</span>
+            <h3 class="h6 mb-1">Tạo tài khoản</h3>
+            <p class="text-muted mb-0">Đăng ký bằng email và mật khẩu.</p>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <span class="step-number">2</span>
+            <h3 class="h6 mb-1">Khai báo hồ sơ</h3>
+            <p class="text-muted mb-0">Họ tên, số CCCD, khu vực và đối tượng ưu tiên.</p>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <span class="step-number">3</span>
+            <h3 class="h6 mb-1">Đăng ký nguyện vọng</h3>
+            <p class="text-muted mb-0">Tối đa 3 nguyện vọng khi đợt đang mở.</p>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <span class="step-number">4</span>
+            <h3 class="h6 mb-1">Tra cứu kết quả</h3>
+            <p class="text-muted mb-0">Xem kết quả sau khi đợt được xét tuyển.</p>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<section>
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+        <div>
+            <h2 class="h5 mb-1">Các ngành tuyển sinh</h2>
+            <p class="text-muted mb-0">@ViewBag.SchoolCount trường, @Model.Count ngành, tổng chỉ tiêu @Model.Sum(m => m.Quota).</p>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">Chưa có ngành nào.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Mã ngành</th>
+                        <th>Tên ngành</th>
+                        <th>Trường</th>
+                        <th>Tổ hợp</th>
+                        <th class="text-end">Chỉ tiêu</th>
+                        <th class="text-end">Điểm sàn</th>
+                        <th class="text-end">Điểm chuẩn gần nhất</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="text-muted">@item.Code</td>
+                            <td class="fw-bold">@item.Name</td>
+                            <td>@item.Faculty?.School?.Name</td>
+                            <td>
+                                @foreach (var group in item.SubjectGroups.OrderBy(g => g.Code))
+                                {
+                                    <span class="badge bg-light me-1">@group.Code</span>
+                                }
+                            </td>
+                            <td class="text-end">@item.Quota</td>
+                            <td class="text-end">@item.MinScore.ToString("0.00")</td>
+                            <td class="text-end">@(item.CutoffScore?.ToString("0.00") ?? "-")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
